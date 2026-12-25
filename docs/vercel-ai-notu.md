@@ -7,8 +7,8 @@
 
 ## Ne öğrendim?
 
-(kendi cümlelerimle yazacağım)
+Token limitlerinin değişmesi, bitmesi ya da herhangi bir sorunda yapay zekayı değiştirebilmek, esneklik ve bilgi açısından çok işime yarar.
 
 ## Ne düşünüyorum?
 
-(kendi cümlelerimle yazacağım)
+Hangi yapay zekanın hangi konuda daha iyi olduğunu bilmek projeyi de bir üst seviyeye çıkarabilir.
