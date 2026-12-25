@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobil Güvenlik Asistanı</title>
+<style>
+  :root { color-scheme: light dark; --z: #f6f7f4; --k: #fff; --y: #1c2420; --s: #59645e; --c: #cfd6d1; --a: #14664a; --at: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --z: #141a17; --k: #1d2521; --y: #e8eeea; --s: #a3b0a9; --c: #37423c; --a: #6fd0a8; --at: #10201a; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--z); color: var(--y); font: 17px/1.55 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 40px 16px; }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 8px; }
+  p { margin: 0 0 24px; color: var(--s); }
+  form { display: flex; gap: 8px; flex-wrap: wrap; }
+  input { flex: 1 1 240px; min-width: 0; padding: 12px; font: inherit; color: inherit; background: var(--k); border: 1px solid var(--c); border-radius: 8px; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; }
+  form button { padding: 12px 20px; border: 0; background: var(--a); color: var(--at); font-weight: 600; }
+  button:disabled { opacity: .6; cursor: wait; }
+  :focus-visible { outline: 3px solid var(--a); outline-offset: 2px; }
+  #ornekler { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 28px; }
+  #ornekler button { padding: 8px 12px; font-size: .9rem; background: none; color: inherit; border: 1px solid var(--c); }
+  #cevap { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 3em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mobil Güvenlik Asistanı</h1>
+  <p>Uygulamanı daha güvenli yapmak için bir soru sor.</p>
+  <form id="form">
+    <input id="soru" maxlength="500" required aria-label="Sorun" placeholder="Token'ı telefonda nasıl saklamalıyım?">
+    <button id="gonder">Sor</button>
+  </form>
+  <div id="ornekler">
+    <button type="button">Ortak Wi-Fi güvenli mi?</button>
+    <button type="button">API key'i APK içine koyabilir miyim?</button>
+    <button type="button">QR kodu açmadan önce ne yapmalıyım?</button>
+  </div>
+  <div id="cevap" role="status" aria-live="polite"></div>
+</main>
+<script>
+  const form = document.getElementById('form'), soru = document.getElementById('soru');
+  const cevap = document.getElementById('cevap'), gonder = document.getElementById('gonder');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (gonder.disabled) return;
+    gonder.disabled = true;
+    cevap.textContent = 'Düşünüyor…';
+    try {
+      const res = await fetch('/api/sor', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ soru: soru.value }),
+      });
+      if (!res.ok) throw new Error((await res.json()).hata);
+      cevap.textContent = '';
+      const okuyucu = res.body.getReader(), cozucu = new TextDecoder();
+      for (;;) {
+        const { done, value } = await okuyucu.read();
+        if (done) break;
+        // textContent kullanıyoruz: cevapta HTML gelse bile çalışmaz.
+        cevap.textContent += cozucu.decode(value, { stream: true });
+      }
+    } catch (err) {
+      cevap.textContent = err instanceof TypeError ? 'Sunucuya ulaşılamadı. Çalıştığından emin ol.' : err.message;
+    } finally {
+      gonder.disabled = false;
+    }
+  });
+  document.getElementById('ornekler').addEventListener('click', (e) => {
+    if (e.target.tagName !== 'BUTTON') return;
+    soru.value = e.target.textContent;
+    form.requestSubmit();
+  });
+</script>
+</body>
+</html>
