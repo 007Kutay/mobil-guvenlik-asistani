@@ -53,6 +53,8 @@ Kodu kopyalanmadı, daha küçük bir sürüm baştan yazıldı. Not başlıklar
 
 Kod Claude'un yardımıyla yazıldı.
 
+**Lisans:** [MIT](LICENSE)
+
 ## Sınırlar
 
 - Notlar 8 kısa başlıktan oluşuyor, tam bir güvenlik denetiminin yerini tutmaz.
