@@ -1,0 +1,8 @@
+{
+  "name": "mobil-guvenlik-asistani",
+  "version": "1.0.0",
+  "description": "Mobil güvenlik sorularını yanıtlayan küçük soru-cevap sayfası",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js", "test": "node --test" }
+}
